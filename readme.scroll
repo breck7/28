@@ -20,6 +20,7 @@ html
    <a href="#why">Why</a>
    <a href="#text">The Text</a>
    <a href="#help">How to Help</a>
+   <a href="#posters">Posters</a>
    <a href="#faq">FAQ</a>
   </nav>
  </header>
@@ -45,6 +46,25 @@ html
   <section class="band" id="help">
    <h2>How to Help</h2>
    <p>Follow Breck on X: <a href="https://x.com/breckyunits">@breckyunits</a>.</p>
+  </section>
+  <section class="band" id="posters">
+   <h2>Posters</h2>
+   <p>Posters for people to share. Print them, post them, copy them. That's the point.</p>
+   <figure class="poster-photo">
+    <img src="poster.jpeg" width="1408" height="1408" alt="I Support 28 poster. Article XXVIII: The right of the people to copy shall not be infringed. 28.breck.lol and pleasecopy.breck.lol.">
+    <figcaption>Share this poster. <a href="poster.jpeg" download>Download</a></figcaption>
+   </figure>
+   <p>A few more you can screenshot and share:</p>
+   <div class="posters">
+    <article class="poster"><p>The right of the people to copy shall not be infringed.</p><small>Article XXVIII · 28.breck.lol</small></article>
+    <article class="poster poster-shout"><p>Please copy.</p><small>28.breck.lol</small></article>
+    <article class="poster"><p>Our information environment is as dirty and toxic as an aquarium with no filter.</p><small>28.breck.lol</small></article>
+    <article class="poster"><p>AIs may train on everything. You may not.</p><small>28.breck.lol</small></article>
+    <article class="poster"><p>How long should copyright and patent terms be?</p><p class="punch">Zero.</p><small>28.breck.lol</small></article>
+    <article class="poster"><p>You steal your software.</p><span class="credit">Bill Gates, 1976</span><p class="punch">Please copy.</p><small>28.breck.lol</small></article>
+    <article class="poster"><p>Once you've tagged an atom, it's yours for life.</p><small>A modest proposal · 28.breck.lol</small></article>
+    <article class="poster"><p>The whole truth would not contain a ©.</p><small>28.breck.lol</small></article>
+   </div>
   </section>
   <section class="band" id="faq">
    <h2>FAQ</h2>
@@ -101,4 +121,15 @@ css
  .site-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-top: 26px; padding-bottom: 40px; border-top: 1px solid var(--line); color: var(--muted); font: 12px/1.5 Arial, sans-serif; }
  .site-footer p { margin: 0; }
  a:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
+ .poster-photo { margin: 28px 0 36px; max-width: 620px; }
+ .poster-photo img { display: block; width: 100%; height: auto; }
+ .poster-photo figcaption { margin: 12px 0 0; color: var(--muted); font: 14px/1.5 Arial, sans-serif; }
+ .posters { display: grid; gap: 20px; margin: 24px 0 0; }
+ @media (min-width: 640px) { .posters { grid-template-columns: 1fr 1fr; } }
+ .poster { aspect-ratio: 1; display: flex; flex-direction: column; justify-content: center; padding: 36px 28px 24px; background: #fffdf8; color: var(--navy); text-align: center; border: 1px solid var(--navy); box-shadow: inset 0 0 0 4px #fffdf8, inset 0 0 0 5px var(--gold); }
+ .poster p { margin: 0; font-size: clamp(22px, 2.8vw, 28px); line-height: 1.3; letter-spacing: -.02em; text-wrap: balance; }
+ .poster-shout p { font-size: clamp(36px, 6vw, 56px); letter-spacing: -.04em; }
+ .poster .punch { margin-top: 14px; font-size: clamp(28px, 4vw, 40px); letter-spacing: -.04em; }
+ .poster .credit { display: block; margin: 12px 0 0; color: var(--muted); font: italic 15px/1.4 Georgia, "Times New Roman", serif; }
+ .poster small { display: block; margin-top: auto; padding-top: 22px; text-transform: uppercase; font: 700 10px/1 Arial, sans-serif; letter-spacing: .16em; color: var(--seal); }
  @media (max-width: 560px) { .hero { padding: 48px 0 44px; } .band { padding: 40px 0; } .document { padding: 24px 18px; } }
