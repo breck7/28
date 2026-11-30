@@ -1,0 +1,97 @@
+openParser
+ cue open
+ description Open an HTML element that stays open until clearStack.
+ extends abstractAftertextParser
+ atoms cueAtom htmlTagAtom
+ boolean isHtml true
+ boolean noSnippet true
+ string defaultClassName
+ string closingTag
+ string text
+ javascript
+  get tag() {
+    return this.atoms[1] || "div"
+  }
+  buildHtml() {
+    // Prepend so nested open tags close innermost first when clearStack joins the stack.
+    this.parent.bodyStack.unshift(`</${this.tag}>`)
+    return super.buildHtml()
+  }
+
+posterParser
+ cue poster
+ description A shareable 28th Amendment poster card.
+ extends abstractAftertextParser
+ inScope posterPunchParser posterCreditParser posterSourceParser posterShoutParser abstractCommentParser
+ catchAllAtomType stringAtom
+ boolean isHtml true
+ boolean noSnippet true
+ string tag article
+ javascript
+  get defaultClassName() {
+    return this.has("shout") ? "poster poster-shout" : "poster"
+  }
+  escapeHtml(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+  }
+  get htmlContents() {
+    const text = this.escapeHtml(this.content || "")
+    const punch = this.get("punch")
+    const credit = this.get("credit")
+    const source = this.get("source") || "28.breck.lol"
+    let html = text ? `<p>${text}</p>` : ""
+    if (credit) html += `<span class="credit">${this.escapeHtml(credit)}</span>`
+    if (punch) html += `<p class="punch">${this.escapeHtml(punch)}</p>`
+    html += `<small>${this.escapeHtml(source)}</small>`
+    return html
+  }
+
+posterPunchParser
+ cue punch
+ description Large follow-up line on a poster.
+ extends abstractScrollParser
+ catchAllAtomType stringAtom
+
+posterCreditParser
+ cue credit
+ description Attribution line on a poster.
+ extends abstractScrollParser
+ catchAllAtomType stringAtom
+
+posterSourceParser
+ cue source
+ description Small source line at the bottom of a poster.
+ extends abstractScrollParser
+ catchAllAtomType stringAtom
+
+posterShoutParser
+ cue shout
+ description Mark a poster as a large shout.
+ extends abstractScrollParser
+ atoms cueAtom
+
+amendmentParser
+ cue amendment
+ description The boxed 28th Amendment text.
+ extends abstractAftertextParser
+ inScope amendmentKickerParser abstractCommentParser
+ catchAllAtomType stringAtom
+ boolean isHtml true
+ boolean noSnippet true
+ string tag div
+ string defaultClassName document
+ javascript
+  escapeHtml(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+  }
+  get htmlContents() {
+    const kicker = this.get("kicker") || "Article XXVIII"
+    const text = this.escapeHtml(this.content || "")
+    return `<p class="doc-kicker">${this.escapeHtml(kicker)}</p><p class="amendment">${text}</p>`
+  }
+
+amendmentKickerParser
+ cue kicker
+ description Label above the amendment text.
+ extends abstractScrollParser
+ catchAllAtomType stringAtom
