@@ -31,6 +31,8 @@ a Posters
  href #posters
 a FAQ
  href #faq
+a Captains
+ href #captains
 clearStack
 
 container 760px
@@ -148,6 +150,133 @@ This site is being stood up by Breck Yunits. Follow him on X at @breckyunits.
 
 clearStack
 
+container 960px
+ addClass band
+ id captains
+
+State Captains
+ tag h2
+
+We are currently naming state captains for all 50 states, with over a dozen volunteers already signed up. Volunteer now: text or call 808-724-1776, email breck@knowbooks.com, or DM/follow @breckyunits on X.
+ https://x.com/breckyunits @breckyunits
+
+jsonScript captains.json
+us-map.html
+
+script
+ (function () {
+  var points = {
+   ak: [116.0, 502.2], al: [649.6, 411.8], ar: [544.4, 371.7], az: [198.7, 363.5], ca: [76.1, 272.1], co: [318.6, 273.8],
+   ct: [858.1, 177.5], dc: [801.7, 252.1], de: [826.3, 244.6], fl: [742.8, 493.0], ga: [712.2, 407.8], hi: [274.6, 526.7],
+   ia: [521.2, 213.3], id: [189.4, 134.9], il: [594.5, 255.0], in: [643.6, 253.8], ks: [439.5, 292.7], ky: [665.7, 304.3],
+   la: [557.0, 457.1], ma: [870.1, 160.2], md: [805.0, 248.4], me: [890.6, 83.3], mi: [661.8, 171.8], mn: [506.8, 120.5],
+   mo: [541.0, 295.1], ms: [597.2, 417.0], mt: [275.1, 89.2], nc: [776.2, 332.8], nd: [413.6, 93.7], ne: [418.2, 224.2],
+   nh: [864.7, 128.6], nj: [834.4, 216.1], nm: [298.2, 374.2], nv: [134.5, 236.9], ny: [807.5, 159.1], oh: [700.4, 238.2],
+   ok: [454.1, 357.6], or: [96.0, 122.6], pa: [780.1, 211.5], ri: [876.5, 171.7], sc: [754.3, 373.4], sd: [414.4, 159.8],
+   tn: [651.6, 343.1], tx: [418.4, 447.6], ut: [216.8, 253.4], va: [776.9, 288.3], vt: [845.9, 124.5], wa: [117.0, 49.8],
+   wi: [574.8, 154.6], wv: [742.1, 269.0], wy: [295.6, 181.9]
+  };
+  var names = {
+   ak: "Alaska", al: "Alabama", ar: "Arkansas", az: "Arizona", ca: "California", co: "Colorado", ct: "Connecticut",
+   dc: "District of Columbia", de: "Delaware", fl: "Florida", ga: "Georgia", hi: "Hawaii", ia: "Iowa", id: "Idaho",
+   il: "Illinois", in: "Indiana", ks: "Kansas", ky: "Kentucky", la: "Louisiana", ma: "Massachusetts", md: "Maryland",
+   me: "Maine", mi: "Michigan", mn: "Minnesota", mo: "Missouri", ms: "Mississippi", mt: "Montana", nc: "North Carolina",
+   nd: "North Dakota", ne: "Nebraska", nh: "New Hampshire", nj: "New Jersey", nm: "New Mexico", nv: "Nevada", ny: "New York",
+   oh: "Ohio", ok: "Oklahoma", or: "Oregon", pa: "Pennsylvania", ri: "Rhode Island", sc: "South Carolina", sd: "South Dakota",
+   tn: "Tennessee", tx: "Texas", ut: "Utah", va: "Virginia", vt: "Vermont", wa: "Washington", wi: "Wisconsin", wv: "West Virginia",
+   wy: "Wyoming"
+  };
+  var byName = {};
+  Object.keys(names).forEach(function (code) { byName[names[code].toLowerCase()] = code; });
+  function resolve(value) {
+   var raw = String(value || "").trim();
+   if (!raw) return "";
+   var lower = raw.toLowerCase();
+   return names[lower] ? lower : (byName[lower] || "");
+  }
+  function esc(s) {
+   return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  var rows = Array.isArray(window.captains) ? window.captains : [];
+  var captains = [];
+  rows.forEach(function (row) {
+   var code = resolve(row.id || row.state);
+   if (!code) return;
+   var xRaw = String(row.xHandle || row.x || "").trim();
+   var handle = xRaw.replace(/^https?:\/\/(www\.)?(x|twitter)\.com\//i, "").replace(/^@/, "").replace(/\/.*$/, "");
+   var email = String(row.email || "").trim();
+   var phone = String(row.phone || "").trim();
+   var digits = phone.replace(/[^\d+]/g, "");
+   captains.push({
+    code: code,
+    state: names[code],
+    name: String(row.name || "").trim(),
+    xHandle: handle ? "@" + handle : "",
+    xHref: handle ? "https://x.com/" + handle : "",
+    email: email,
+    emailHref: email ? "mailto:" + email : "",
+    phone: phone,
+    phoneHref: digits ? "tel:" + (digits.length === 10 ? "+1" + digits : digits) : ""
+   });
+  });
+  function details(c) {
+   var lines = [];
+   if (c.xHandle) lines.push([c.xHandle, c.xHref, "handle"]);
+   if (c.email) lines.push([c.email, c.emailHref, "email"]);
+   if (c.phone) lines.push([c.phone, c.phoneHref, "phone"]);
+   return lines;
+  }
+  function calloutMarkup(c, x, y, width) {
+   var lines = details(c);
+   var height = 44 + lines.length * 16;
+   var tx = x + 12;
+   var html = '<g class="map-callout" data-state="' + c.code + '">';
+   html += '<rect class="map-callout-bg" x="' + x + '" y="' + y + '" width="' + width + '" height="' + height + '" rx="4"></rect>';
+   html += '<text class="map-callout-state" x="' + tx + '" y="' + (y + 15) + '">' + esc(c.state.toUpperCase()) + '</text>';
+   html += '<text class="map-callout-name" x="' + tx + '" y="' + (y + 34) + '">' + esc(c.name) + '</text>';
+   lines.forEach(function (line, i) {
+    var ty = y + 50 + i * 16;
+    var attrs = line[1].indexOf("http") === 0 ? ' target="_blank" rel="noopener"' : "";
+    html += '<a href="' + esc(line[1]) + '"' + attrs + '><text class="map-callout-line map-callout-' + line[2] + '" x="' + tx + '" y="' + ty + '">' + esc(line[0]) + '</text></a>';
+   });
+   return { html: html + '</g>', height: height };
+  }
+  function renderTable() {
+   var body = document.getElementById("captains-table-body");
+   if (!body) return;
+   if (!captains.length) {
+    body.innerHTML = '<tr><td colspan="5" class="captains-empty">No state captains yet.</td></tr>';
+    return;
+   }
+   body.innerHTML = captains.map(function (c) {
+    var xCell = c.xHandle ? '<a href="' + esc(c.xHref) + '" target="_blank" rel="noopener">' + esc(c.xHandle) + '</a>' : "—";
+    var emailCell = c.email ? '<a href="' + esc(c.emailHref) + '">' + esc(c.email) + '</a>' : "—";
+    var phoneCell = c.phone ? '<a href="' + esc(c.phoneHref) + '">' + esc(c.phone) + '</a>' : "—";
+    return '<tr><td class="captain-state" data-label="State">' + esc(c.state) + '</td><td data-label="Captain">' + esc(c.name || "—") + '</td><td data-label="X">' + xCell + '</td><td data-label="Email">' + emailCell + '</td><td data-label="Phone">' + phoneCell + '</td></tr>';
+   }).join("");
+  }
+  function renderMap() {
+   var svg = document.querySelector("#captains .us-map");
+   if (!svg) return;
+   var markers = "";
+   captains.forEach(function (c) {
+    var point = points[c.code];
+    svg.querySelectorAll("path." + c.code + ", circle." + c.code).forEach(function (el) { el.classList.add("has-captain"); });
+    if (!point) return;
+    var title = [c.state + " state captain", c.name, c.xHandle, c.email, c.phone].filter(Boolean).join(" · ");
+    markers += '<g class="map-marker" data-state="' + c.code + '"><title>' + esc(title) + '</title><circle class="map-marker-halo" cx="' + point[0] + '" cy="' + point[1] + '" r="10"></circle><circle class="map-marker-dot" cx="' + point[0] + '" cy="' + point[1] + '" r="4.2"></circle></g>';
+   });
+   // Map popups/callouts are hidden for now. Details are shown in the table below.
+   if (!markers) return;
+   var markup = '<g class="map-markers">' + markers + '</g>';
+   var parsed = new DOMParser().parseFromString('<svg xmlns="http://www.w3.org/2000/svg">' + markup + '</svg>', "image/svg+xml");
+   Array.prototype.slice.call(parsed.documentElement.childNodes).forEach(function (node) { svg.appendChild(document.importNode(node, true)); });
+  }
+  renderMap();
+ })();
+
+clearStack
+
 open footer
  addClass site-footer
 a 28
@@ -210,4 +339,40 @@ css
  .poster .punch { margin-top: 14px; font-size: clamp(28px, 4vw, 40px); letter-spacing: -.04em; }
  .poster .credit { display: block; margin: 12px 0 0; color: var(--muted); font: italic 15px/1.4 Georgia, "Times New Roman", serif; }
  .poster small { display: block; margin-top: auto; padding-top: 22px; text-transform: uppercase; font: 700 10px/1 Arial, sans-serif; letter-spacing: .16em; color: var(--seal); }
- @media (max-width: 560px) { .hero { padding: 48px 24px 44px; } .band { padding: 40px 24px; } .document { padding: 24px 18px; } }
+ #captains > h2, #captains > p, #captains .captains-table-wrap { width: 100%; max-width: 712px; margin-left: auto; margin-right: auto; }
+ #captains > p { margin-bottom: 0; }
+ .us-map { display: block; width: 100%; height: auto; overflow: visible; margin-top: 28px; }
+ .us-map .state path { fill: #e4dccb; transition: fill .15s; }
+ .us-map .state path.has-captain { fill: #d4aa5f; }
+ .us-map .borders path { stroke: var(--paper); stroke-width: 1.1; }
+ .us-map .dc { fill: #e4dccb; stroke: var(--paper); stroke-width: 1; }
+ .us-map .dc.has-captain { fill: #d4aa5f; }
+ .us-map .separator1 { stroke: rgba(28, 26, 22, .22); stroke-width: 1.2; fill: none; }
+ .us-map .map-marker-halo { fill: var(--seal); opacity: .2; }
+ .us-map .map-marker-dot { fill: var(--seal); stroke: #fffdf8; stroke-width: 1.4; }
+ .us-map .map-callout-bg { fill: #fffdf8; stroke: var(--navy); stroke-width: .8; }
+ .us-map .map-callout-state { fill: var(--seal); font: 700 9px/1 Arial, sans-serif; letter-spacing: .12em; }
+ .us-map .map-callout-name { fill: var(--navy); font: 400 15.5px/1 Georgia, "Times New Roman", serif; letter-spacing: -.01em; }
+ .us-map .map-callout-line { fill: var(--navy); font: 400 12.5px/1 Arial, sans-serif; text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 2px; }
+ .us-map .map-callouts a:hover .map-callout-line, .us-map .map-callouts a:focus-visible .map-callout-line { fill: var(--seal); }
+ .captains-table-wrap { overflow-x: auto; margin-top: 28px; }
+ .captains-table { width: 100%; min-width: 560px; border-collapse: collapse; text-align: left; font: 14px/1.5 Arial, sans-serif; }
+ .captains-table th { padding: 0 12px 10px 0; border-bottom: 1px solid var(--navy); color: var(--navy); text-transform: uppercase; font: 700 10px/1 Arial, sans-serif; letter-spacing: .13em; }
+ .captains-table td { padding: 14px 12px 14px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+ .captains-table .captain-state { color: var(--navy); font-weight: 700; }
+ .captains-table .captains-empty { color: var(--muted); font-style: italic; }
+ .captains-table a { color: var(--navy); text-decoration-color: var(--gold); }
+ .captains-table a:hover, .captains-table a:focus-visible { color: var(--seal); }
+ @media (max-width: 560px) {
+  .hero { padding: 48px 24px 44px; }
+  .band { padding: 40px 24px; }
+  .document { padding: 24px 18px; }
+  .captains-table { min-width: 0; display: block; }
+  .captains-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+  .captains-table tbody, .captains-table tr, .captains-table td { display: block; width: 100%; }
+  .captains-table tr { padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .captains-table td { display: flex; gap: 12px; padding: 2px 0; border: 0; }
+  .captains-table td::before { content: attr(data-label); flex: 0 0 68px; padding-top: 2px; color: var(--muted); text-transform: uppercase; font: 700 9px/1.4 Arial, sans-serif; letter-spacing: .12em; }
+  .captains-table .captain-state { margin-bottom: 4px; font-size: 17px; }
+  .captains-table .captain-state::before, .captains-table .captains-empty::before { display: none; }
+ }
