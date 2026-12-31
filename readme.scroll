@@ -1,4 +1,4 @@
-// A grassroots campaign site for a 28th Amendment.
+// CopyOn: a grassroots campaign site for a 28th Amendment.
 // Build with: scroll build
 
 buildHtml
@@ -13,11 +13,11 @@ openGraphImage og.png
 favicon favicon.svg
 metaTags
 
-28.parsers
+copyon.parsers
 
 open header
  addClass site-header
-a 28
+a CopyOn
  addClass mark
  href index.html
 open nav
@@ -41,7 +41,7 @@ container 760px
 A grassroots campaign
  addClass eyebrow
 
-The 28th Amendment
+CopyOn
  tag h1
 
 A campaign to add a 28th Amendment to the Constitution of the United States. The proposed text is: The right of the people to copy shall not be infringed. Read more at pleasecopy.breck.lol.
@@ -279,7 +279,7 @@ clearStack
 
 open footer
  addClass site-footer
-a 28
+a CopyOn
  addClass mark
  href index.html
 A grassroots campaign at copyon.org
