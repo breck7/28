@@ -38,7 +38,7 @@ posterParser
     const text = this.escapeHtml(this.content || "")
     const punch = this.get("punch")
     const credit = this.get("credit")
-    const source = this.get("source") || "28.breck.lol"
+    const source = this.get("source") || "copyon.org"
     let html = text ? `<p>${text}</p>` : ""
     if (credit) html += `<span class="credit">${this.escapeHtml(credit)}</span>`
     if (punch) html += `<p class="punch">${this.escapeHtml(punch)}</p>`

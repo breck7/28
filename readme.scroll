@@ -3,12 +3,12 @@
 
 buildHtml
 permalink index.html
-title The 28th Amendment
+title CopyOn: Grassroots Organization to Pass 28th Amendment
 description A grassroots campaign for a 28th Amendment to the Constitution of the United States: The right of the people to copy shall not be infringed.
 keywords 28th amendment, constitution, grassroots, campaign, copy, copyright, patent, trademark
-baseUrl https://28.breck.lol/
-canonicalUrl https://28.breck.lol/
-editBaseUrl https://github.com/breck7/28/blob/main/
+baseUrl https://copyon.org/
+canonicalUrl https://copyon.org/
+editBaseUrl https://github.com/breck7/copyon/blob/main/
 openGraphImage og.png
 favicon favicon.svg
 metaTags
@@ -110,18 +110,18 @@ image getInLoser.jpg
 A few more you can screenshot and share:
 
 poster The right of the people to copy shall not be infringed.
- source Article XXVIII · 28.breck.lol
+ source Article XXVIII · copyon.org
 
 poster Please copy.
  shout
- source 28.breck.lol
+ source copyon.org
 
 poster AIs may train on everything. You may not.
- source 28.breck.lol
+ source copyon.org
 
 poster How long should copyright and patent terms be?
  punch Zero.
- source 28.breck.lol
+ source copyon.org
 
 clearStack
 
@@ -282,7 +282,7 @@ open footer
 a 28
  addClass mark
  href index.html
-A grassroots campaign at 28.breck.lol
+A grassroots campaign at copyon.org
  tag p
 clearStack
 
