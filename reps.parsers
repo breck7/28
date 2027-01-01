@@ -1,0 +1,473 @@
+// reps.parsers — custom parsers for the CopyOn state pages (copyon.org/hi/, copyon.org/ca/, ...).
+//
+// A state page (hi/readme.scroll) imports this file with:  ../reps.parsers
+// and uses these blocks:
+//
+//   stateCaptains Hawaii          <- the state name; lists that state's CopyOn captain(s)
+//    captain Breck Yunits         <- one "captain" per person (omit if the state has none)
+//     xHandle @breckyunits
+//     email breck@knowbooks.com
+//     phone 808-724-1776
+//
+//   ourPlan                       <- the 3-step plan (find captains, recruit, talk to every rep)
+//
+//   id Mazie K. Hirono            <- one flat ScrollSet record per representative
+//   office US Senate
+//   ...
+//
+//   repTable                      <- renders every representative concept on the page as one sortable, searchable table
+//
+//   dataAsOf January 1, 2027      <- small source note under the table; "source" lines link sources
+//    source Open States https://openstates.org/
+//
+//   stateFooter                   <- the site footer
+
+stateCaptainsParser
+ cue stateCaptains
+ description Above-the-fold list of the CopyOn captain(s) for a state. Content is the state name.
+ extends abstractAftertextParser
+ inScope captainParser abstractCommentParser blankLineParser
+ catchAllAtomType stringAtom
+ boolean isHtml true
+ boolean noSnippet true
+ javascript
+  escapeHtml(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
+  }
+  phoneHref(phone) {
+    const digits = String(phone).replace(/[^\d+]/g, "")
+    return "tel:" + (digits.length === 10 ? "+1" + digits : digits)
+  }
+  xHandle(raw) {
+    return String(raw || "").trim().replace(/^https?:\/\/(www\.)?(x|twitter)\.com\//i, "").replace(/^@/, "").replace(/\/.*$/, "")
+  }
+  buildHtml() {
+    const esc = s => this.escapeHtml(s)
+    const state = (this.content || "").trim()
+    const captains = this.filter(p => p.parserId === "captainParser").map(c => ({
+      name: (c.content || "").trim(),
+      xHandle: this.xHandle(c.get("xHandle")),
+      email: (c.get("email") || "").trim(),
+      phone: (c.get("phone") || "").trim()
+    })).filter(c => c.name && !/^to be announced$/i.test(c.name))
+    let html = '<section class="state-hero" id="captains">'
+    html += '<p class="eyebrow">CopyOn · ' + esc(state) + '</p>'
+    html += '<h1>' + esc(state) + '</h1>'
+    if (!captains.length) {
+      html += '<div class="captain-cta">'
+      html += '<p class="captain-kicker">CopyOn captain</p>'
+      html += '<p class="captain-needed">We need a captain for ' + esc(state) + '.</p>'
+      html += '<p>Volunteer: text or call <a href="tel:+18087241776">808-724-1776</a>, email <a href="mailto:breck@knowbooks.com">breck@knowbooks.com</a>, or DM <a href="https://x.com/breckyunits" target="_blank" rel="noopener">@breckyunits</a> on X.</p>'
+      html += '</div>'
+    } else {
+      html += '<p class="captain-kicker">' + (captains.length > 1 ? "CopyOn captains for " : "CopyOn captain for ") + esc(state) + '</p>'
+      html += '<div class="captain-cards">'
+      captains.forEach(c => {
+        html += '<div class="captain-card"><p class="captain-name">' + esc(c.name) + '</p><ul>'
+        if (c.xHandle) html += '<li><span>X</span><a href="https://x.com/' + esc(c.xHandle) + '" target="_blank" rel="noopener">@' + esc(c.xHandle) + '</a></li>'
+        if (c.email) html += '<li><span>Email</span><a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a></li>'
+        if (c.phone) html += '<li><span>Phone</span><a href="' + esc(this.phoneHref(c.phone)) + '">' + esc(c.phone) + '</a></li>'
+        html += '</ul></div>'
+      })
+      html += '</div>'
+      html += '<p class="captain-join">Want to help lead ' + esc(state) + '? Text or call <a href="tel:+18087241776">808-724-1776</a>, email <a href="mailto:breck@knowbooks.com">breck@knowbooks.com</a>, or DM <a href="https://x.com/breckyunits" target="_blank" rel="noopener">@breckyunits</a> on X.</p>'
+    }
+    html += '</section>'
+    return html
+  }
+
+captainParser
+ cue captain
+ description A CopyOn state captain. Content is the captain's name.
+ extends abstractScrollParser
+ inScope captainFieldParser abstractCommentParser
+ catchAllAtomType stringAtom
+
+captainFieldParser
+ cue xHandle email phone
+ description A contact detail for a state captain.
+ extends abstractScrollParser
+ catchAllAtomType stringAtom
+
+ourPlanParser
+ cue ourPlan
+ description The CopyOn plan: find captains, recruit, talk to every rep, persuade.
+ extends abstractScrollParser
+ boolean isHtml true
+ javascript
+  buildHtml() {
+    return '<section class="plan" id="plan"><h2>Our plan</h2><ol class="plan-steps">'
+      + '<li><strong>Find.</strong> Name a CopyOn captain for every state.</li>'
+      + '<li><strong>Recruit.</strong> Each captain builds a team of volunteers in their state.</li>'
+      + '<li><strong>Talk.</strong> Volunteers contact every representative below, from the U.S. Senate to the state legislature, and inform them of the effort to pass the 28th Amendment, and find out where they stand.</li>'
+      + '<li><strong>Persuade.</strong> Build grassroots support throughout our communities and educate people, one at a time, why this Amendment is in the best interests of them and their children.</li>'
+      + '<li><strong>Win.</strong> Celebrate every win up through the big one.</li>'
+      + '</ol></section>'
+  }
+
+// ScrollSet schema for representatives. Each concept starts with "id <name>".
+idParser
+ extends abstractIdParser
+ description The representative's name.
+
+officeParser
+ extends abstractStringMeasureParser
+ description Office or chamber: US Senate, US House, Governor, State Senate, State House, State Assembly, House of Delegates, or Legislature.
+
+
+districtParser
+ extends abstractStringMeasureParser
+ description District, or Statewide.
+
+
+
+
+phoneParser
+ extends abstractStringMeasureParser
+ description Office phone number.
+
+emailParser
+ extends abstractStringMeasureParser
+ description Official office email address or contact form URL.
+
+socialParser
+ extends abstractStringMeasureParser
+ description X handle, or another social media URL.
+
+websiteParser
+ extends abstractStringMeasureParser
+ description Official website.
+
+voteParser
+ extends abstractStringMeasureParser
+ description Position on the 28th Amendment. Defaults to Unknown.
+
+
+
+
+repTableParser
+ cue repTable
+ description Sortable, searchable table of every representative concept on the page, with office filters.
+ extends abstractScrollParser
+ boolean isHtml true
+ javascript
+  escapeHtml(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
+  }
+  phoneHref(phone) {
+    const digits = String(phone).replace(/[^\d+]/g, "")
+    return "tel:" + (digits.length === 10 ? "+1" + digits : digits)
+  }
+  link(href, text, external = true) {
+    return '<a href="' + this.escapeHtml(href) + '"' + (external ? ' target="_blank" rel="noopener"' : "") + '>' + this.escapeHtml(text) + '</a>'
+  }
+  districtKey(d) {
+    const m = String(d || "").match(/\d+/)
+    return m ? String(parseInt(m[0], 10)).padStart(4, "0") + " " + d : "zzzz " + (d || "")
+  }
+  buildHtml() {
+    const esc = s => this.escapeHtml(s)
+    const fields = ["office", "district", "phone", "email", "social", "website", "vote"]
+    const reps = this.root.concepts.map(c => {
+      const r = {name: String(c.id || "").trim()}
+      fields.forEach(f => { r[f] = String(c[f] || "").trim() })
+      if (!r.vote) r.vote = "Unknown"
+      return r
+    })
+    const officeOrder = []
+    reps.forEach(r => { if (r.office && !officeOrder.includes(r.office)) officeOrder.push(r.office) })
+    const columns = [
+      ["name", "Name"], ["office", "Office"], ["district", "District"],
+      ["phone", "Office phone"], ["email", "Office email"], ["social", "Social"], ["website", "Website"],
+      ["vote", "Vote"]
+    ]
+    let html = '<div class="rep-tools">'
+    html += '<label class="rep-search-label">Search <input type="search" class="rep-search" placeholder="Name, district…" aria-label="Search representatives"></label>'
+    html += '<div class="rep-filters" role="group" aria-label="Filter by office"><button type="button" class="rep-filter is-active" data-office="">All <span>' + reps.length + '</span></button>'
+    officeOrder.forEach(o => {
+      const n = reps.filter(r => r.office === o).length
+      html += '<button type="button" class="rep-filter" data-office="' + esc(o) + '">' + esc(o) + ' <span>' + n + '</span></button>'
+    })
+    html += '</div><p class="rep-count" aria-live="polite"></p></div>'
+    html += '<div class="rep-table-wrap"><table class="rep-table"><thead><tr>'
+    columns.forEach(([key, label], i) => {
+      html += '<th scope="col" data-key="' + key + '"' + (i === 0 ? ' aria-sort="none"' : "") + '><button type="button" class="rep-sort">' + label + '</button></th>'
+    })
+    html += '</tr></thead><tbody>'
+    reps.forEach(r => {
+      const search = [r.name, r.office, r.district].join(" ").toLowerCase()
+      html += '<tr data-office="' + esc(r.office) + '" data-search="' + esc(search) + '">'
+      columns.forEach(([key, label]) => {
+        const v = r[key]
+        let cell = esc(v)
+        let sort = v.toLowerCase()
+        if (key === "name") cell = '<strong>' + esc(v) + '</strong>'
+        if (key === "district") sort = this.districtKey(v)
+        if (key === "office") sort = String(officeOrder.indexOf(v)).padStart(2, "0") + this.districtKey(r.district) + r.name
+        if (key === "phone" && v) cell = this.link(this.phoneHref(v), v, false)
+        if (key === "email" && v) {
+          if (/^https?:\/\//i.test(v)) cell = this.link(v, "Contact form")
+          else cell = this.link("mailto:" + v, v, false)
+        }
+        if (key === "website" && v) cell = this.link(v, "Website")
+        if (key === "social" && v) {
+          if (v.startsWith("@")) cell = this.link("https://x.com/" + v.slice(1), v)
+          else if (/^https?:\/\//i.test(v)) {
+            const host = (v.match(/^https?:\/\/(?:www\.)?([^\/]+)/i) || [])[1] || "Link"
+            const label2 = /facebook/i.test(host) ? "Facebook" : /instagram/i.test(host) ? "Instagram" : /youtube/i.test(host) ? "YouTube" : /bsky/i.test(host) ? "Bluesky" : /(^|\.)(x|twitter)\.com$/i.test(host) ? "@" + v.replace(/^https?:\/\/(www\.)?(x|twitter)\.com\//i, "").replace(/\/.*$/, "") : host
+            cell = this.link(v, label2)
+          }
+        }
+        if (key === "vote") cell = '<span class="rep-vote' + (/^unknown$/i.test(v) ? " is-unknown" : "") + '">' + esc(v) + '</span>'
+        html += '<td data-label="' + esc(label) + '" data-sort="' + esc(sort) + '">' + cell + '</td>'
+      })
+      html += '</tr>'
+    })
+    html += '</tbody></table></div>'
+    html += '<script>' + this.tableScript() + '</script>'
+    return html
+  }
+  tableScript() {
+    return [
+      '(function () {',
+      '  var table = document.querySelector(".rep-table");',
+      '  if (!table) return;',
+      '  var body = table.tBodies[0];',
+      '  var rows = Array.prototype.slice.call(body.rows);',
+      '  var search = document.querySelector(".rep-search");',
+      '  var count = document.querySelector(".rep-count");',
+      '  var buttons = Array.prototype.slice.call(document.querySelectorAll(".rep-filter"));',
+      '  var office = "";',
+      '  function apply() {',
+      '    var q = (search && search.value || "").trim().toLowerCase();',
+      '    var shown = 0;',
+      '    rows.forEach(function (row) {',
+      '      var ok = (!office || row.getAttribute("data-office") === office) && (!q || row.getAttribute("data-search").indexOf(q) !== -1);',
+      '      row.hidden = !ok;',
+      '      if (ok) shown++;',
+      '    });',
+      '    if (count) count.textContent = "Showing " + shown + " of " + rows.length;',
+      '  }',
+      '  if (search) search.addEventListener("input", apply);',
+      '  buttons.forEach(function (b) {',
+      '    b.addEventListener("click", function () {',
+      '      office = b.getAttribute("data-office") || "";',
+      '      buttons.forEach(function (x) { x.classList.toggle("is-active", x === b); });',
+      '      apply();',
+      '    });',
+      '  });',
+      '  var heads = Array.prototype.slice.call(table.tHead.rows[0].cells);',
+      '  heads.forEach(function (th, index) {',
+      '    var btn = th.querySelector(".rep-sort");',
+      '    if (!btn) return;',
+      '    btn.addEventListener("click", function () {',
+      '      var dir = th.getAttribute("aria-sort") === "ascending" ? -1 : 1;',
+      '      heads.forEach(function (h) { h.setAttribute("aria-sort", "none"); });',
+      '      th.setAttribute("aria-sort", dir === 1 ? "ascending" : "descending");',
+      '      var sorted = rows.slice().sort(function (a, b) {',
+      '        var x = a.cells[index].getAttribute("data-sort") || "";',
+      '        var y = b.cells[index].getAttribute("data-sort") || "";',
+      '        if (!x && y) return 1;',
+      '        if (x && !y) return -1;',
+      '        return x < y ? -dir : x > y ? dir : 0;',
+      '      });',
+      '      sorted.forEach(function (r) { body.appendChild(r); });',
+      '    });',
+      '  });',
+      '  apply();',
+      '})();'
+    ].join("\n")
+  }
+
+dataAsOfParser
+ cue dataAsOf
+ description Source note under the rep table. Content is the date.
+ extends abstractAftertextParser
+ inScope dataSourceParser abstractCommentParser
+ catchAllAtomType stringAtom
+ boolean isHtml true
+ boolean noSnippet true
+ javascript
+  escapeHtml(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
+  }
+  buildHtml() {
+    const esc = s => this.escapeHtml(s)
+    const sources = this.filter(p => p.parserId === "dataSourceParser").map(p => {
+      const parts = (p.content || "").trim().split(/\s+/)
+      const url = parts.length > 1 && /^https?:\/\//.test(parts[parts.length - 1]) ? parts.pop() : ""
+      const label = parts.join(" ")
+      return url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(label) + '</a>' : esc(label)
+    })
+    let html = '<p class="data-as-of">Data as of ' + esc((this.content || "").trim()) + '.'
+    if (sources.length) html += ' Sources: ' + sources.join(', ') + '.'
+    html += ' Vote is "Unknown" until a representative publicly commits. See a mistake? <a href="mailto:breck@knowbooks.com">Tell us</a>.</p>'
+    return html
+  }
+
+dataSourceParser
+ cue source
+ description A data source: label followed by URL.
+ extends abstractScrollParser
+ catchAllAtomType stringAtom
+
+stateFooterParser
+ cue stateFooter
+ description The CopyOn site footer, linking back to the home page.
+ extends abstractScrollParser
+ boolean isHtml true
+ javascript
+  buildHtml() {
+    const folder = String(this.root.folderPath || "").split("/").filter(Boolean).pop()
+    const editBase = (this.root.get("editBaseUrl") || "https://github.com/breck7/copyon/blob/main/").replace(/[/]$/, "") + "/"
+    const editUrl = this.root.get("editUrl") || editBase + folder + "/" + this.root.filename
+    return '<footer class="site-footer"><a class="mark" href="../index.html">CopyOn</a><p>A grassroots campaign at <a href="../index.html">copyon.org</a> · <a href="' + editUrl + '">Edit this page</a></p></footer>'
+  }
+
+// ---- From copyon.parsers (Scroll keeps only the last parsers file a page loads, so the site parsers are included here) ----
+
+openParser
+ cue open
+ description Open an HTML element that stays open until clearStack.
+ extends abstractAftertextParser
+ atoms cueAtom htmlTagAtom
+ boolean isHtml true
+ boolean noSnippet true
+ string defaultClassName
+ string closingTag
+ string text
+ javascript
+  get tag() {
+    return this.atoms[1] || "div"
+  }
+  buildHtml() {
+    // Prepend so nested open tags close innermost first when clearStack joins the stack.
+    this.parent.bodyStack.unshift(`</${this.tag}>`)
+    return super.buildHtml()
+  }
+
+posterParser
+ cue poster
+ description A shareable 28th Amendment poster card.
+ extends abstractAftertextParser
+ inScope posterPunchParser posterCreditParser posterSourceParser posterShoutParser abstractCommentParser
+ catchAllAtomType stringAtom
+ boolean isHtml true
+ boolean noSnippet true
+ string tag article
+ javascript
+  get defaultClassName() {
+    return this.has("shout") ? "poster poster-shout" : "poster"
+  }
+  escapeHtml(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+  }
+  get htmlContents() {
+    const text = this.escapeHtml(this.content || "")
+    const punch = this.get("punch")
+    const credit = this.get("credit")
+    const source = this.get("source") || "copyon.org"
+    let html = text ? `<p>${text}</p>` : ""
+    if (credit) html += `<span class="credit">${this.escapeHtml(credit)}</span>`
+    if (punch) html += `<p class="punch">${this.escapeHtml(punch)}</p>`
+    html += `<small>${this.escapeHtml(source)}</small>`
+    return html
+  }
+
+posterPunchParser
+ cue punch
+ description Large follow-up line on a poster.
+ extends abstractScrollParser
+ catchAllAtomType stringAtom
+
+posterCreditParser
+ cue credit
+ description Attribution line on a poster.
+ extends abstractScrollParser
+ catchAllAtomType stringAtom
+
+posterSourceParser
+ cue source
+ description Small source line at the bottom of a poster.
+ extends abstractScrollParser
+ catchAllAtomType stringAtom
+
+posterShoutParser
+ cue shout
+ description Mark a poster as a large shout.
+ extends abstractScrollParser
+ atoms cueAtom
+
+amendmentParser
+ cue amendment
+ description The boxed 28th Amendment text.
+ extends abstractAftertextParser
+ inScope amendmentKickerParser abstractCommentParser
+ catchAllAtomType stringAtom
+ boolean isHtml true
+ boolean noSnippet true
+ string tag div
+ string defaultClassName document
+ javascript
+  escapeHtml(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+  }
+  get htmlContents() {
+    const kicker = this.get("kicker") || "Article XXVIII"
+    const text = this.escapeHtml(this.content || "")
+    return `<p class="doc-kicker">${this.escapeHtml(kicker)}</p><p class="amendment">${text}</p>`
+  }
+
+amendmentKickerParser
+ cue kicker
+ description Label above the amendment text.
+ extends abstractScrollParser
+ catchAllAtomType stringAtom
+
+stateMetaTagsParser
+ popularity 0.007693
+ cue metaTags
+ extends abstractScrollParser
+ description Print meta tags including title. Canonical URL and edit link are derived from the state folder.
+ boolean noSnippet true
+ javascript
+  buildHtml() {
+   const {root} = this
+   const { title, description, gitRepo, scrollVersion, openGraphImage, keywords, filename } = root
+   const folder = String(root.folderPath || "").split("/").filter(Boolean).pop()
+   const canonicalUrl = root.get("canonicalUrl") || root.baseUrl + folder + "/"
+   const editBase = (root.get("editBaseUrl") || "https://github.com/breck7/copyon/blob/main/").replace(/[/]$/, "") + "/"
+   const editUrl = root.get("editUrl") || editBase + folder + "/" + filename
+   const editTag = '<link rel="edit" href="' + editUrl + '">'
+   const rssFeedUrl = root.get("rssFeedUrl")
+   const favicon = root.get("favicon")
+   let handle = (root.get("twitter") || "").trim()
+   if (handle && !handle.startsWith("@")) handle = "@" + handle
+   const twitterCreatorTag = handle ? `<meta name="twitter:creator" content="${handle}">` : ""
+   const faviconTag = favicon ? `<link rel="icon" href="${favicon}">` : ""
+   const keywordsTag = keywords ? `<meta name="keywords" content="${keywords}">` : ""
+   const rssTag = rssFeedUrl ? `<link rel="alternate" type="application/rss+xml" title="${title}" href="${rssFeedUrl}">` : ""
+   const gitTag = gitRepo ? `<link rel="source" type="application/git" title="Source Code Repository" href="${gitRepo}">` : ""
+   return `<head>
+   <meta charset="utf-8">
+   <title>${title}</title>
+   <script>/* This HTML was generated from ${filename} by 📜 Scroll v${scrollVersion}. https://scroll.surf */</script>
+   <style>@media print {.doNotPrint {display: none !important;}}</style>
+   <link rel="canonical" href="${canonicalUrl}">
+   <meta name="viewport" content="width=device-width,initial-scale=1">
+   <meta name="description" content="${description}">
+   ${keywordsTag}
+   <meta name="generator" content="Scroll v${scrollVersion}">
+   <meta property="og:title" content="${title}">
+   <meta property="og:description" content="${description}">
+   <meta property="og:image" content="${openGraphImage}">
+   ${faviconTag}
+   ${gitTag}
+   ${editTag}
+   ${rssTag}
+   <meta name="twitter:card" content="summary_large_image">
+   ${twitterCreatorTag}
+  </head>
+  <body>`
+  }
+

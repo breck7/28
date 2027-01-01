@@ -1,0 +1,23 @@
+{
+  "name": "copyon.org",
+  "version": "1.0.0",
+  "description": "CopyOn: a grassroots organization to pass the 28th Amendment.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/breck7/copyon.git"
+  },
+  "author": "Breck Yunits",
+  "scripts": {
+    "build": "scroll list | scroll build",
+    "test": "scroll list | scroll test",
+    "open": "open index.html",
+    "reps": "python3 scripts/generate.py && npm run build"
+  },
+  "homepage": "https://copyon.org",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "dependencies": {
+    "scroll": "github:breck7/scroll"
+  }
+}

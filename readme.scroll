@@ -21,6 +21,8 @@ a CopyOn
  addClass mark
  href index.html
 open nav
+a States
+ href #states
 a Why
  href #why
 a The Text
@@ -47,6 +49,19 @@ CopyOn
 A campaign to add a 28th Amendment to the Constitution of the United States. The proposed text is: The right of the people to copy shall not be infringed. Read more at learn.copyon.org.
  https://learn.copyon.org/ learn.copyon.org
  addClass lede
+
+clearStack
+
+container 960px
+ addClass band
+ id states
+
+Find Your State
+ tag h2
+
+Click your state to meet its CopyOn captains and see every representative we need to talk to.
+
+us-map.html
 
 clearStack
 
@@ -161,7 +176,6 @@ We are currently naming state captains for all 50 states, with over a dozen volu
  https://x.com/breckyunits @breckyunits
 
 jsonScript captains.json
-us-map.html
 
 script
  (function () {
@@ -256,8 +270,19 @@ script
    }).join("");
   }
   function renderMap() {
-   var svg = document.querySelector("#captains .us-map");
+   var svg = document.querySelector(".us-map");
    if (!svg) return;
+   var stateCodes = "al ak az ar ca co ct de fl ga hi id il in ia ks ky la me md ma mi mn ms mo mt ne nv nh nj nm ny nc nd oh ok or pa ri sc sd tn tx ut vt va wa wv wi wy".split(" ");
+   svg.querySelectorAll(".state path").forEach(function (path) {
+    var code = stateCodes.filter(function (c) { return path.classList.contains(c); })[0];
+    if (!code) return;
+    var link = document.createElementNS("http://www.w3.org/2000/svg", "a");
+    link.setAttribute("href", code + "/index.html");
+    var t = path.querySelector("title");
+    link.setAttribute("aria-label", (t ? t.textContent : code.toUpperCase()) + ": captains and representatives");
+    path.parentNode.insertBefore(link, path);
+    link.appendChild(path);
+   });
    var markers = "";
    captains.forEach(function (c) {
     var point = points[c.code];
@@ -341,6 +366,12 @@ css
  .poster small { display: block; margin-top: auto; padding-top: 22px; text-transform: uppercase; font: 700 10px/1 Arial, sans-serif; letter-spacing: .16em; color: var(--seal); }
  #captains > h2, #captains > p, #captains .captains-table-wrap { width: 100%; max-width: 712px; margin-left: auto; margin-right: auto; }
  #captains > p { margin-bottom: 0; }
+ #states > h2, #states > p { width: 100%; max-width: 712px; margin-left: auto; margin-right: auto; }
+ #states > p { margin-bottom: 0; }
+ .us-map .state a path { cursor: pointer; }
+ .us-map .state a:hover path, .us-map .state a:focus-visible path { fill: var(--navy); }
+ .us-map .state a:focus-visible { outline: none; }
+ .us-map .map-markers { pointer-events: none; }
  .us-map { display: block; width: 100%; height: auto; overflow: visible; margin-top: 28px; }
  .us-map .state path { fill: #e4dccb; transition: fill .15s; }
  .us-map .state path.has-captain { fill: #d4aa5f; }

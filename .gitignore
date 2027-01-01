@@ -1,2 +1,8 @@
 .DS_Store
+*.html
+!us-map.html
 captains.json
+node_modules
+package-lock.json
+scripts/.cache
+__pycache__
