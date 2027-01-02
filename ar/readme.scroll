@@ -9,8 +9,10 @@ keywords 28th amendment, copyon, arkansas, captains, representatives
 ../stateHeader.scroll
 
 stateCaptains Arkansas
-
-ourPlan
+ captain Ethan Willis
+  xHandle @elwillis10
+  email ethan@moreaction.tech
+  phone 870-494-0622
 
 container 1320px
  addClass reps-section
