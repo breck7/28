@@ -16,7 +16,7 @@ Sources
     Governors          Wikipedia "List of current United States governors" (name, party, term start)
                        National Governors Association governor pages (office phone, website)
                        and NGA social media list (X / other social)
-    Captains           ../captains.scroll
+    Captains           each state's own <code>/readme.scroll (stateCaptains block)
 
 Votes already written in a state page are kept
 when the page is regenerated, matched by office + name.
@@ -105,20 +105,29 @@ def fmt_date(d):
 # ---------- captains ----------
 
 def load_captains():
+    """Captains live in each state's own readme.scroll (the stateCaptains block). Keep them as written."""
     captains = {}
-    path = os.path.join(ROOT, "captains.scroll")
-    current = None
-    for line in open(path, encoding="utf-8"):
-        line = line.rstrip("\n")
-        if not line.strip() or line.lstrip().startswith("//"):
+    for code in sorted(os.listdir(ROOT)):
+        path = os.path.join(ROOT, code, "readme.scroll")
+        if not os.path.isfile(path):
             continue
-        key, _, value = line.strip().partition(" ")
-        value = value.strip()
-        if key == "id":
-            current = {"id": value}
-            captains.setdefault(value.lower(), []).append(current)
-        elif current is not None and key in ("name", "xHandle", "email", "phone"):
-            current[key] = value
+        lines = open(path, encoding="utf-8").read().split("\n")
+        starts = [i for i, l in enumerate(lines) if l.startswith("stateCaptains ")]
+        if not starts:
+            continue
+        state = lines[starts[0]][len("stateCaptains "):].strip()
+        current = None
+        for line in lines[starts[0] + 1:]:
+            if not line.startswith(" "):
+                break
+            if line.startswith(" captain "):
+                current = {"name": line[len(" captain "):].strip()}
+                if not current["name"].lower() == "to be announced":
+                    captains.setdefault(state.lower(), []).append(current)
+            elif line.startswith("  ") and current is not None:
+                key, _, value = line.strip().partition(" ")
+                if key in ("xHandle", "email", "phone"):
+                    current[key] = value.strip()
     return captains
 
 

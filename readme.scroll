@@ -175,7 +175,7 @@ State Captains
 We are currently naming state captains for all 50 states, with over a dozen volunteers already signed up. Volunteer now: text or call 808-724-1776, email breck@knowbooks.com, or DM/follow @breckyunits on X.
  https://x.com/breckyunits @breckyunits
 
-jsonScript captains.json
+stateCaptainsScript
 
 script
  (function () {

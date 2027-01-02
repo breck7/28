@@ -95,3 +95,37 @@ amendmentKickerParser
  description Label above the amendment text.
  extends abstractScrollParser
  catchAllAtomType stringAtom
+
+stateCaptainsScriptParser
+ cue stateCaptainsScript
+ description Build-time list of captains read from each state's readme.scroll (the stateCaptains block), assigned to window.captains for the map and captains table. To add a captain, edit that state's page.
+ extends abstractScrollParser
+ javascript
+  buildHtml() {
+   const fs = require("fs")
+   const path = require("path")
+   const rootFolder = this.root.folderPath
+   const rows = []
+   fs.readdirSync(rootFolder).sort().forEach(dir => {
+    const file = path.join(rootFolder, dir, "readme.scroll")
+    if (!fs.existsSync(file)) return
+    const lines = fs.readFileSync(file, "utf8").split("\n")
+    const start = lines.findIndex(line => line.startsWith("stateCaptains "))
+    if (start < 0) return
+    const state = lines[start].slice("stateCaptains ".length).trim()
+    let current
+    for (let i = start + 1; i < lines.length && lines[i].startsWith(" "); i++) {
+     const line = lines[i]
+     if (line.startsWith(" captain ")) {
+      current = { id: state, name: line.slice(" captain ".length).trim() }
+      rows.push(current)
+     } else if (line.startsWith("  ") && current) {
+      const trimmed = line.trim()
+      const space = trimmed.indexOf(" ")
+      if (space > 0) current[trimmed.slice(0, space)] = trimmed.slice(space + 1).trim()
+     }
+    }
+   })
+   const captains = rows.filter(row => row.name && !/^to be announced$/i.test(row.name))
+   return "<script>window.captains = " + JSON.stringify(captains).replace(/</g, "\\u003c") + "</script>"
+  }
